@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Landing Page with Auto-Save and Clear Data</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 20px; }
+        .editable { border: 1px solid #ccc; padding: 8px; min-width: 200px; }
+        .task, .name-item { display: flex; justify-content: space-between; margin: 10px 0; }
+        .done { color: green; font-weight: bold; }
+        .not-done { color: red; font-weight: bold; }
+        button { margin: 10px 5px; }
+    </style>
+</head>
+<body>
+    <h1 id="page-title" contenteditable="true" class="editable">Landing Page Title</h1>
+    <p id="page-description" contenteditable="true" class="editable">Edit this description...</p>
+
+    <h2>Tasks</h2>
+    <div id="task-list"></div>
+    <button onclick="addTask()">Add Task</button>
+
+    <h2>Names</h2>
+    <div id="name-list"></div>
+    <button onclick="addName()">Add Name</button>
+
+    <hr>
+    <button onclick="clearData()" style="background-color:red;color:white;">Clear All Data</button>
+
+    <script>
+        // Load saved data from localStorage
+        window.onload = function() {
+            document.getElementById('page-title').textContent = localStorage.getItem('pageTitle') || 'Landing Page Title';
+            document.getElementById('page-description').textContent = localStorage.getItem('pageDescription') || 'Edit this description...';
+
+            const tasks = JSON.parse(localStorage.getItem('tasks')) || ['Task 1', 'Task 2'];
+            const names = JSON.parse(localStorage.getItem('names')) || ['Alice', 'Bob', 'Charlie'];
+
+            tasks.forEach(task => createTaskElement(task));
+            names.forEach(name => createNameElement(name));
+        };
+
+        // Auto-save title and description
+        document.getElementById('page-title').addEventListener('input', function() {
+            localStorage.setItem('pageTitle', this.textContent);
+        });
+
+        document.getElementById('page-description').addEventListener('input', function() {
+            localStorage.setItem('pageDescription', this.textContent);
+        });
+
+        // Functions to create elements
+        function createTaskElement(text) {
+            const taskList = document.getElementById('task-list');
+            const div = document.createElement('div');
+            div.className = 'task';
+            div.innerHTML = `<span contenteditable="true" class="editable">${text}</span>
+                             <button onclick="toggleStatus(this)">Not Done</button>`;
+            div.querySelector('span').addEventListener('input', saveTasks);
+            taskList.appendChild(div);
+        }
+
+        function createNameElement(text) {
+            const nameList = document.getElementById('name-list');
+            const div = document.createElement('div');
+            div.className = 'name-item';
+            div.innerHTML = `<span contenteditable="true" class="editable">${text}</span>
+                             <button onclick="toggleStatus(this)">Not Done</button>`;
+            div.querySelector('span').addEventListener('input', saveNames);
+            nameList.appendChild(div);
+        }
+
+        // Add new task or name
+        function addTask() {
+            createTaskElement('New Task');
+            saveTasks();
+        }
+
+        function addName() {
+            createNameElement('New Name');
+            saveNames();
+        }
+
+        // Save tasks and names to localStorage
+        function saveTasks() {
+            const tasks = Array.from(document.querySelectorAll('#task-list span')).map(el => el.textContent);
+            localStorage.setItem('tasks', JSON.stringify(tasks));
+        }
+
+        function saveNames() {
+            const names = Array.from(document.querySelectorAll('#name-list span')).map(el => el.textContent);
+            localStorage.setItem('names', JSON.stringify(names));
+        }
+
+        // Toggle Done/Not Done
+        function toggleStatus(btn) {
+            if (btn.textContent === 'Not Done') {
+                btn.textContent = 'Done';
+                btn.className = 'done';
+            } else {
+                btn.textContent = 'Not Done';
+                btn.className = 'not-done';
+            }
+        }
+
+        // Clear all data
+        function clearData() {
+            localStorage.clear();
+            location.reload();
+        }
+    </script>
+</body>
+</html>
